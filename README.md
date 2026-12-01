@@ -54,8 +54,13 @@ vid miljön):
    headern `Cookie` och värdet `session=<din sessionskaka>`. Proxyn lägger på den, så kakan syns aldrig i sessionen.
    Lägg den *inte* som miljövariabel: då kan alla som använder miljön läsa den. En ändring gäller först i en ny
    session, och kakan byts när du loggar ut från adventofcode.com.
-2. **Nätverk:** nivån *Limited* räcker. Lägg till under *Allowed domains* de som saknas:
-   `adventofcode.com`, `builds.dotnet.microsoft.com`, `github.com`, `release-assets.githubusercontent.com`.
+2. **Nätverk:** nivån *Limited* räcker. adventofcode.com täcks av nätverkshemligheten i steg 1. Lägg till de domäner
+   under *Allowed domains* som saknas (setup-skriptet behöver nå dem):
+   - `dot.net`: adressen som `dotnet-install.sh` hämtas från; den omdirigerar till `builds.dotnet.microsoft.com`.
+   - `aka.ms`, `builds.dotnet.microsoft.com` och `ci.dot.net`: `dotnet-install.sh` slår upp senaste SDK:n via
+     `aka.ms` och laddar ner den från `builds.dotnet.microsoft.com`. Går uppslaget inte frågar det i stället
+     `builds.dotnet.microsoft.com` och `ci.dot.net` efter versionen.
+   - `github.com` och `release-assets.githubusercontent.com`: asciinema och agg.
 3. **Setup-skript:** klistra in innehållet i [`scripts/cloud-setup.sh`](scripts/cloud-setup.sh). Det installerar
    .NET 11 SDK samt asciinema och agg (med kontrollerade checksummor) för inspelningar; .NET finns inte förinstallerat
    i molnmiljön.
