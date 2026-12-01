@@ -15,7 +15,12 @@ ditt angreppssätt. Se [Starta en dag](#starta-en-dag-i-claudeaicode).
 Advent of Code ber att pusselindata inte publiceras, och repot är publikt. Därför:
 
 - Indata hämtas av verktyget och sparas i `inputs/<år>/<dd>.txt`, som är git-ignorerad. `AOC_INPUT_DIR` pekar ut en annan mapp.
-- Sessionskakan läses från miljövariabeln `AOC_SESSION`, annars från filen `inputs/.session`. Den skrivs aldrig någonstans.
+- Sessionskakan skrivs aldrig någonstans. Den når adventofcode.com på ett av två sätt:
+  - **Lokalt:** verktyget läser den från miljövariabeln `AOC_SESSION`, annars från filen `inputs/.session`, och skickar
+    den som `Cookie: session=…`. Saknas den stoppas hämtningen med ett tydligt fel.
+  - **I claude.ai/code:** den ligger som en *nätverkshemlighet* på molnmiljön. Anthropics agent-proxy lägger på
+    `Cookie: session=…` för adventofcode.com, så kakan finns aldrig i VM:en. Verktyget märker att det kör i molnet
+    (`CLAUDE_CODE_REMOTE=true`) och skickar då ingen egen Cookie-header när `AOC_SESSION` saknas.
 - Varje indata hämtas en gång och cachas. Förfrågningar till adventofcode.com ligger minst 5 sekunder isär, även mellan
   körningar, och ingen indata begärs innan pusslet låses upp (06:00 svensk tid).
 - User-Agent är generisk. Vill du ange kontaktuppgifter till Advent of Code, som sajten uppmuntrar, sätt `AOC_USER_AGENT`.
@@ -45,8 +50,10 @@ dotnet test                                                  # tester; de som kr
 Engångsinställning av miljön i [claude.ai/code](https://claude.ai/code) (miljöväljaren under meddelanderutan, kugghjulet
 vid miljön):
 
-1. **Miljövariabler:** `AOC_SESSION=<din sessionskaka>`. Alla som använder miljön kan läsa värdet. En ändring
-   gäller först i en ny session; kakan byts när du loggar ut från adventofcode.com.
+1. **Nätverkshemlighet (Network secrets):** lägg sessionskakan som en hemlighet för värden `adventofcode.com`, med
+   headern `Cookie` och värdet `session=<din sessionskaka>`. Proxyn lägger på den, så kakan syns aldrig i sessionen.
+   Lägg den *inte* som miljövariabel: då kan alla som använder miljön läsa den. En ändring gäller först i en ny
+   session, och kakan byts när du loggar ut från adventofcode.com.
 2. **Nätverk:** nivån *Limited* räcker. Lägg till under *Allowed domains* de som saknas:
    `adventofcode.com`, `builds.dotnet.microsoft.com`, `github.com`, `release-assets.githubusercontent.com`.
 3. **Setup-skript:** klistra in innehållet i [`scripts/cloud-setup.sh`](scripts/cloud-setup.sh). Det installerar

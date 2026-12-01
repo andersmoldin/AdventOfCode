@@ -35,6 +35,33 @@ public class AocClientTests
     }
 
     [Test]
+    public async Task Without_a_session_no_cookie_is_sent_so_the_proxy_can_add_it()
+    {
+        using var temp = new TempDirectory();
+        var http = new FakeHttp(HttpStatusCode.OK, "7\n");
+        var time = new FakeTimeProvider(LongAfterUnlock);
+        var throttle = new RequestThrottle(Path.Combine(temp.Path, ".last-request"), TimeSpan.FromSeconds(5), time);
+        var client = new AocClient(new HttpClient(http), session: null, throttle, time);
+
+        Assert.That(await client.DownloadInputAsync(2026, 3), Is.EqualTo("7\n"));
+        Assert.That(http.Requests.Single().Request.Headers.Contains("Cookie"), Is.False);
+    }
+
+    [Test]
+    public async Task Without_a_session_a_refusal_points_at_the_network_secret()
+    {
+        using var temp = new TempDirectory();
+        var http = new FakeHttp(HttpStatusCode.BadRequest, "Puzzle inputs differ by user.  Please log in to get your puzzle input.\n");
+        var time = new FakeTimeProvider(LongAfterUnlock);
+        var throttle = new RequestThrottle(Path.Combine(temp.Path, ".last-request"), TimeSpan.FromSeconds(5), time);
+        var client = new AocClient(new HttpClient(http), session: null, throttle, time);
+
+        var error = await Assert.ThrowsAsync<HttpRequestException>(() => client.DownloadInputAsync(2026, 3));
+
+        Assert.That(error!.Message, Does.Contain("Please log in").And.Contain("nätverkshemlighet"));
+    }
+
+    [Test]
     public async Task DownloadInput_refuses_before_the_puzzle_unlocks_without_asking_the_server()
     {
         var (client, http, _, temp) = Create(now: new DateTimeOffset(2026, 12, 3, 4, 59, 0, TimeSpan.Zero));

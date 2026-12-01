@@ -29,12 +29,13 @@ public sealed partial class AocClient
     private static readonly Uri Site = new("https://adventofcode.com/");
 
     private readonly HttpClient _http;
-    private readonly string _session;
+    private readonly string? _session;
     private readonly RequestThrottle _throttle;
     private readonly TimeProvider _time;
     private readonly string _userAgent;
 
-    public AocClient(HttpClient http, string session, RequestThrottle throttle, TimeProvider time, string? userAgent = null)
+    /// <param name="session">The session cookie, or <c>null</c> to send none (a proxy adds it, as in claude.ai/code).</param>
+    public AocClient(HttpClient http, string? session, RequestThrottle throttle, TimeProvider time, string? userAgent = null)
     {
         _http = http;
         _session = session;
@@ -130,7 +131,11 @@ public sealed partial class AocClient
     private HttpRequestMessage NewRequest(HttpMethod method, string path)
     {
         var request = new HttpRequestMessage(method, new Uri(Site, path));
-        request.Headers.Add("Cookie", $"session={_session}");
+        if (_session is not null)
+        {
+            request.Headers.Add("Cookie", $"session={_session}");
+        }
+
         request.Headers.TryAddWithoutValidation("User-Agent", _userAgent);
         return request;
     }
@@ -145,8 +150,11 @@ public sealed partial class AocClient
         if (!response.IsSuccessStatusCode)
         {
             var explanation = body.Split('\n', 2)[0].Trim();
+            var hint = _session is null
+                ? " Ingen egen sessionskaka skickades: i claude.ai/code ska miljöns nätverkshemlighet för adventofcode.com lägga på 'Cookie: session=…'; lokalt behövs AOC_SESSION."
+                : "";
             throw new HttpRequestException(
-                $"adventofcode.com svarade {(int)response.StatusCode} {response.StatusCode}: {explanation}",
+                $"adventofcode.com svarade {(int)response.StatusCode} {response.StatusCode}: {explanation}{hint}",
                 inner: null,
                 response.StatusCode);
         }

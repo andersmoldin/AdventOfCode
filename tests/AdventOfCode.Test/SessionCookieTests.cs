@@ -38,6 +38,18 @@ public class SessionCookieTests
         Assert.That(error!.Message, Does.Contain("AOC_SESSION").And.Contain("/no/such/file"));
     }
 
+    [Test]
+    public void In_a_cloud_session_a_missing_cookie_is_left_to_the_proxy() =>
+        Assert.That(SessionCookie.Resolve(null, "/no/such/file", proxyProvidesCookie: true), Is.Null);
+
+    [Test]
+    public void In_a_cloud_session_an_explicit_cookie_is_still_used() =>
+        Assert.That(SessionCookie.Resolve("abc123", "/no/such/file", proxyProvidesCookie: true), Is.EqualTo("abc123"));
+
+    [Test]
+    public void In_a_cloud_session_a_broken_cookie_is_still_rejected() =>
+        Assert.Throws<InvalidOperationException>(() => SessionCookie.Resolve("ab c", "/no/such/file", proxyProvidesCookie: true));
+
     [TestCase("abc; other=1")]
     [TestCase("abc\r\nX-Evil: 1")]
     [TestCase("ab c")]
