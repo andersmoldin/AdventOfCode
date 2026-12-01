@@ -1,7 +1,7 @@
 namespace AoC2026;
 
 /// <summary>Dusty Shed</summary>
-public class Day01 : Base2026Day
+public partial class Day01 : Base2026Day
 {
     public Day01() { }
 
