@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="{{ site.lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
+  <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
+  {% if page.cast %}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/asciinema-player@3.19.0/dist/bundle/asciinema-player.css">
+  {% endif %}
+</head>
+<body>
+  <header>
+    <a class="home" href="{{ '/' | relative_url }}">{{ site.title }}</a>
+    {% if page.year %}<span class="crumb">/ <a href="{{ '/' | append: page.year | append: '/' | relative_url }}">{{ page.year }}</a></span>{% endif %}
+  </header>
+  <main>
+    {{ content }}
+  </main>
+  <footer>
+    Pusseltexter och indata tillhör <a href="https://adventofcode.com/">Advent of Code</a> och publiceras inte här.
+    Koden finns i <a href="{{ site.github.repository_url }}">repot</a>.
+  </footer>
+</body>
+</html>

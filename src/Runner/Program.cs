@@ -1,71 +1,175 @@
-﻿using AoCHelper;
-using System.Reflection;
+using AoCHelper;
+using Common;
+using Runner;
 
-var assembliesByYear = new Dictionary<uint, Assembly>
+var assemblies = new Dictionary<int, System.Reflection.Assembly>
 {
-    [2020] = Assembly.GetAssembly(typeof(AoC_2020.Base2020Day))!,
-    [2021] = Assembly.GetAssembly(typeof(AoC_2021.Base2021Day))!,
-    [2022] = Assembly.GetAssembly(typeof(AoC_2022.Day02))!
+    [2018] = typeof(AoC2018.Base2018Day).Assembly,
+    [2019] = typeof(AoC2019.Base2019Day).Assembly,
+    [2020] = typeof(AoC2020.Base2020Day).Assembly,
+    [2021] = typeof(AoC2021.Base2021Day).Assembly,
+    [2022] = typeof(AoC2022.Base2022Day).Assembly,
+    [2026] = typeof(AoC2026.Base2026Day).Assembly,
 };
 
-List<Assembly> Assemblies(uint year) =>
-    assembliesByYear.TryGetValue(year, out var assembly)
-        ? [assembly]
-        : [];
+var catalog = DayCatalog.FromAssemblies(assemblies);
+var store = InputStore.FromEnvironment();
+using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+AocClient? client = null;
+AocClient Client() => client ??= AocClient.FromEnvironment(store, http);
 
-if (args.Length == 0)
+try
 {
-    await Solver.SolveLast(opt =>
+    return await (CommandLine.Parse(args) switch
     {
-        opt.ClearConsole = false;
-        opt.ProblemAssemblies = [.. assembliesByYear.Values, .. opt.ProblemAssemblies];
+        SolveLatest => SolveAsync([catalog.Days[^1]]),
+        SolveAll => SolveAsync(catalog.Days),
+        Solve(var year, []) => SolveAsync(DaysOf(year)),
+        Solve(var year, var days) => SolveAsync([.. days.Select(day => Find(year, day))]),
+        SolveFile(var year, var day, var path) => SolveFileAsync(year, day, path),
+        Fetch(var year, var day) => FetchAsync(year, day),
+        Submit submit => SubmitAsync(submit),
+        Visualize visualize => VisualizeAsync(visualize),
+        Help(null) => Task.FromResult(PrintUsage()),
+        Help(var error) => Task.FromResult(PrintUsage(error)),
+        var other => throw new InvalidOperationException($"Kommandot {other} saknar hantering."),
     });
 }
-else if (args.Length == 1)
+catch (Exception e) when (e is InvalidOperationException or HttpRequestException or ArgumentOutOfRangeException)
 {
-    ICollection<Assembly> yearAssemblies = [];
+    Console.Error.WriteLine(e.Message);
+    return 1;
+}
 
-    if (args[0].Contains("all", StringComparison.CurrentCultureIgnoreCase))
+IReadOnlyList<DayEntry> DaysOf(int year)
+{
+    var days = catalog.Days.Where(d => d.Year == year).ToList();
+    return days.Count > 0 ? days : throw new InvalidOperationException($"Inga lösta dagar för {year} än.");
+}
+
+DayEntry Find(int year, int day) =>
+    catalog.Days.SingleOrDefault(d => d.Year == year && d.Day == day)
+    ?? throw new InvalidOperationException($"{year} dag {day} är inte löst än (ingen klass Day{day:D2} i AoC{year}).");
+
+Task<string> Download(int year, int day, CancellationToken cancellationToken) =>
+    Client().DownloadInputAsync(year, day, cancellationToken);
+
+async Task EnsureInputAsync(DayEntry entry) => await store.GetOrDownloadAsync(entry.Year, entry.Day, Download);
+
+async Task<int> SolveAsync(IReadOnlyList<DayEntry> days)
+{
+    foreach (var day in days)
     {
-        yearAssemblies = assembliesByYear.Values;
-    }
-    else if (uint.TryParse(args[0], out var year))
-    {
-        yearAssemblies = Assemblies(year);
+        await EnsureInputAsync(day);
     }
 
-    if (yearAssemblies.Count > 0)
+    // AoCHelper labels rows "Day N" without the year, so each year gets its own heading and table.
+    foreach (var year in days.GroupBy(d => d.Year))
     {
-        await Solver.SolveAll(opt =>
+        Console.WriteLine($"Advent of Code {year.Key}");
+        await Solver.Solve(year.Select(d => d.Type), options =>
         {
-            opt.ShowConstructorElapsedTime = true;
-            opt.ShowTotalElapsedTimePerDay = true;
-            opt.ProblemAssemblies = [.. yearAssemblies, .. opt.ProblemAssemblies];
+            options.ClearConsole = false;
+            options.ShowConstructorElapsedTime = true;
+            options.ShowTotalElapsedTimePerDay = true;
+            // AoCHelper only solves the given types if it also finds them in these assemblies.
+            options.ProblemAssemblies = [year.First().Type.Assembly];
         });
     }
-}
-else if (args.Length == 2 &&
-    (args[0].Contains("all", StringComparison.CurrentCultureIgnoreCase) || args[1].Contains("all", StringComparison.CurrentCultureIgnoreCase))
-    && (uint.TryParse(args[0], out var year) || uint.TryParse(args[1], out year)))
-{
-    await Solver.SolveAll(opt =>
-    {
-        opt.ShowConstructorElapsedTime = true;
-        opt.ShowTotalElapsedTimePerDay = true;
-        opt.ProblemAssemblies = [.. Assemblies(year), .. opt.ProblemAssemblies];
-    });
-}
-else
-{
-    if (uint.TryParse(args[0], out year))
-    {
-        var indexes = args[1..]
-            .Select(arg => uint.TryParse(arg, out var index)
-                ? index
-                : uint.MaxValue);
 
-        await Solver.Solve(
-            indexes.Where(i => i < uint.MaxValue),
-            opt => opt.ProblemAssemblies = [.. Assemblies(year), .. opt.ProblemAssemblies]);
+    return 0;
+}
+
+async Task<int> SolveFileAsync(int year, int day, string path)
+{
+    var entry = Find(year, day);
+    var input = await File.ReadAllTextAsync(path);
+
+    // Every day has a (string input) constructor next to the parameterless one; see BaseLibraryDay.
+    var instance = Activator.CreateInstance(entry.Type, input) as BaseProblem
+        ?? throw new InvalidOperationException($"{entry.Type.FullName} kunde inte skapas med en indatasträng.");
+
+    Console.WriteLine($"{year} dag {day} på {path}:");
+    foreach (var (part, solve) in new (int, Func<ValueTask<string>>)[] { (1, instance.Solve_1), (2, instance.Solve_2) })
+    {
+        try
+        {
+            Console.WriteLine($"  Del {part}: {await solve()}");
+        }
+        catch (NotImplementedException)
+        {
+            Console.WriteLine($"  Del {part}: inte löst än");
+        }
     }
+
+    return 0;
+}
+
+async Task<int> FetchAsync(int year, int day)
+{
+    var existed = File.Exists(store.PathFor(year, day));
+    var path = await store.GetOrDownloadAsync(year, day, Download);
+    Console.WriteLine(existed ? $"Redan hämtad: {path}" : $"Hämtad: {path}");
+    return 0;
+}
+
+async Task<int> SubmitAsync(Submit submit)
+{
+    var (year, day, part, answer) = submit;
+    var log = SubmissionLog.For(store, year, day, TimeProvider.System);
+
+    if (log.WhyNot(part, answer) is { } reason)
+    {
+        Console.Error.WriteLine($"Skickar inte: {reason}");
+        return 1;
+    }
+
+    var response = await Client().SubmitAnswerAsync(year, day, part, answer);
+    log.Record(part, answer, response);
+
+    Console.WriteLine($"{year} dag {day} del {part}, svar {answer}: {SubmissionLog.Describe(response.Verdict)}.");
+    Console.WriteLine(response.Message);
+    if (response.Wait is { } wait)
+    {
+        Console.WriteLine($"Nästa svar tidigast om {wait.TotalSeconds:0} s.");
+    }
+
+    return response.Verdict == Verdict.Correct ? 0 : 1;
+}
+
+async Task<int> VisualizeAsync(Visualize command)
+{
+    var entry = Find(command.Year, command.Day);
+    object? instance;
+    if (command.InputPath is { } path)
+    {
+        instance = Activator.CreateInstance(entry.Type, await File.ReadAllTextAsync(path));
+    }
+    else
+    {
+        await EnsureInputAsync(entry);
+        instance = Activator.CreateInstance(entry.Type);
+    }
+
+    if (instance is not IVisualizedDay visualized)
+    {
+        throw new InvalidOperationException($"{entry.Type.FullName} har ingen visualisering (implementerar inte IVisualizedDay).");
+    }
+
+    var delay = command.DelayMs is { } ms ? TimeSpan.FromMilliseconds(ms) : visualized.DefaultFrameDelay;
+    await using var animation = new TerminalAnimation(Console.Out, delay, TimeProvider.System);
+    await visualized.VisualizeAsync(animation, CancellationToken.None);
+    return 0;
+}
+
+int PrintUsage(string? error = null)
+{
+    if (error is not null)
+    {
+        Console.Error.WriteLine(error);
+        Console.Error.WriteLine();
+    }
+
+    (error is null ? Console.Out : Console.Error).WriteLine(CommandLine.Usage);
+    return error is null ? 0 : 2;
 }

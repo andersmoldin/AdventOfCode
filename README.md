@@ -1,104 +1,104 @@
-# AdventOfCode.MultiYearTemplate
+# Advent of Code
 
-![CI](https://github.com/eduherminio/AdventOfCode.MultiYearTemplate/workflows/CI/badge.svg)
+[![CI](https://github.com/andersmoldin/AdventOfCode/actions/workflows/ci.yml/badge.svg)](https://github.com/andersmoldin/AdventOfCode/actions/workflows/ci.yml)
 
-Advent of Code template based on [AoCHelper](https://github.com/eduherminio/AoCHelper) project, that showcases how to keep problems from multiple years in the same repositor by yusing one project per year.
+Alla år av [Advent of Code](https://adventofcode.com/) i ett repo, i C#. Bygger på
+[AdventOfCode.MultiYearTemplate](https://github.com/eduherminio/AdventOfCode.MultiYearTemplate) och
+[AoCHelper](https://github.com/eduherminio/AoCHelper): ett projekt per år (`src/AoC<år>`), en klass per dag (`Day<dd>`).
+Varje löst dag får en visualisering och en kort reflektion på [GitHub Pages](https://andersmoldin.github.io/AdventOfCode/).
 
-⚠️ If you're not familiar with [AoCHelper](https://github.com/eduherminio/AoCHelper) and the basic template, please have a look at [eduherminio/AdventOfCode.Template](https://github.com/eduherminio/AdventOfCode.Template) first, a simpler template (based on one repository per year approach) where the Solver and the Day classes are in the same assembly.
+Pusslen löses som en läroprocess: du resonerar dig fram, Claude hjälper ett trappsteg i taget och skriver koden efter
+ditt angreppssätt. Se [Starta en dag](#starta-en-dag-i-claudeaicode).
 
-[AoCHelper README file](https://github.com/eduherminio/AoCHelper#advanced-usage) also includes valuable information about how to use and extend the library.
+## Indata stannar lokalt
 
-## Usage
+Advent of Code ber att pusselindata inte publiceras, och repot är publikt. Därför:
 
-### Base library day
+- Indata hämtas av verktyget och sparas i `inputs/<år>/<dd>.txt`, som är git-ignorerad. `AOC_INPUT_DIR` pekar ut en annan mapp.
+- Sessionskakan skrivs aldrig någonstans. Den når adventofcode.com på ett av två sätt:
+  - **Lokalt:** verktyget läser den från miljövariabeln `AOC_SESSION`, annars från filen `inputs/.session`, och skickar
+    den som `Cookie: session=…`. Saknas den stoppas hämtningen med ett tydligt fel.
+  - **I claude.ai/code:** den ligger som en *nätverkshemlighet* på molnmiljön. Anthropics agent-proxy lägger på
+    `Cookie: session=…` för adventofcode.com, så kakan finns aldrig i VM:en. Verktyget märker att det kör i molnet
+    (`CLAUDE_CODE_REMOTE=true`) och skickar då ingen egen Cookie-header när `AOC_SESSION` saknas.
+- Varje indata hämtas en gång och cachas. Förfrågningar till adventofcode.com ligger minst 5 sekunder isär, även mellan
+  körningar, och ingen indata begärs innan pusslet låses upp (06:00 svensk tid).
+- User-Agent är generisk. Vill du ange kontaktuppgifter till Advent of Code, som sajten uppmuntrar, sätt `AOC_USER_AGENT`.
+- Svar skickas bara med kommandot `submit`. En logg per dag (`inputs/<år>/<dd>.answers.json`) stoppar dubbletter, svar
+  utanför kända gränser (för högt/lågt) och svar under sajtens väntetid.
+- CI kör `scripts/check-no-inputs.sh`, som fäller bygget om något som liknar indata eller en sessionskaka är spårat.
 
-Base library day example, with the minimum changes required to make this approach work.
-In the actual template code this class it's split into a common, base day for all the projects and specific ones for each project (which override the year).
+Sessionskakan hittar du i webbläsaren när du är inloggad på adventofcode.com: utvecklarverktyg, Application/Lagring,
+Cookies, värdet av `session`.
 
-```csharp
-using AoCHelper;
-using System.Reflection;
+## Kommandon
 
-namespace AoCh2033;
+Från repo-roten, med [.NET 11 SDK](https://dotnet.microsoft.com/download):
 
-/// <summary>
-/// This implementation relies on having different Inputs_{Year} directories per assembly/library
-/// </summary>
-public abstract class BaseDay2033 : BaseDay
-{
-    protected int Year => 2033;
-
-    /// <summary>
-    /// Two purposes:
-    /// 1. Required to make sure `dotnet run` uses output directory files, since problems aren't located in the assembly where <see cref="Solver"/> is used.
-    /// 2. Since input files for different years have the same name, they would override each other in the output directory Inputs folder if we're not careful.
-    /// </summary>
-    protected override string InputFileDirPath =>
-        Path.Combine(
-            Path.GetDirectoryName(Assembly.GetEntryAssembly()!.Location)!,      // Takes care of concern 1
-            $"{base.InputFileDirPath}_{Year}");                                 // Takes care of concern 2
-}
+```sh
+dotnet run --project src/Runner -- --help                   # alla kommandon
+dotnet run --project src/Runner -- 2026 1                   # lös en dag (hämtar indata som saknas)
+dotnet run --project src/Runner -- 2026 1 --input fil.txt   # kör en dag på en annan fil, t.ex. pusslets exempel
+dotnet run --project src/Runner -- fetch 2026 1             # hämta bara indatan
+dotnet run --project src/Runner -- submit 2026 1 1 12345    # skicka in ett svar (del 1)
+dotnet run --project src/Runner -- visualize 2026 1 --input fil.txt  # spela upp visualiseringen i terminalen
+dotnet test                                                  # tester; de som kräver din indata hoppas över utan den
 ```
 
-Alternative way of solving the second concern, if you don't want to have different Inputs directory names per assembly/library:
+## Starta en dag i claude.ai/code
 
-```csharp
-using AoCHelper;
-using System.Reflection;
+Engångsinställning av miljön i [claude.ai/code](https://claude.ai/code) (miljöväljaren under meddelanderutan, kugghjulet
+vid miljön):
 
-namespace AoCh2033;
+1. **Nätverkshemlighet (Network secrets):** lägg sessionskakan som en hemlighet för värden `adventofcode.com`, med
+   headern `Cookie` och värdet `session=<din sessionskaka>`. Proxyn lägger på den, så kakan syns aldrig i sessionen.
+   Lägg den *inte* som miljövariabel: då kan alla som använder miljön läsa den. En ändring gäller först i en ny
+   session, och kakan byts när du loggar ut från adventofcode.com.
+2. **Nätverk:** nivån *Limited* räcker. Lägg till under *Allowed domains* de som saknas:
+   `adventofcode.com`, `builds.dotnet.microsoft.com`, `github.com`, `release-assets.githubusercontent.com`.
+3. **Setup-skript:** klistra in innehållet i [`scripts/cloud-setup.sh`](scripts/cloud-setup.sh). Det installerar
+   .NET 11 SDK samt asciinema och agg (med kontrollerade checksummor) för inspelningar; .NET finns inte förinstallerat
+   i molnmiljön.
 
-/// <summary>
-/// This implementation relies on having different file names per assembly/library (i.e. YYYY_dd.txt)
-/// </summary>
-public abstract class BaseDay2033 : BaseDay
-{
-    protected int Year => 2033;
+Varje dag:
 
-    /// <summary>
-    /// Required to make sure `dotnet run` uses output directory files, since problems aren't located in the assembly
-    /// where <see cref="Solver"/> is used.
-    /// </summary>
-    protected override string InputFileDirPath =>
-        Path.Combine(
-            Path.GetDirectoryName(Assembly.GetEntryAssembly()!.Location)!,
-            base.InputFileDirPath);
+1. Öppna dagens pussel på adventofcode.com i ett webbläsarfönster.
+2. Starta en session i claude.ai/code mot repot och skriv `/aoc-dag 2026 1` (år och dag).
+3. Klistra in pusseltexten när Claude ber om den, och resonera. Be om hjälp när du kör fast; den kommer ett trappsteg i taget:
+   1 förstå uppgiften, 2 pekare, 3 angreppssätt, 5 genomgång.
+4. När du har ett angreppssätt skriver Claude koden, kör exemplet och din indata, och frågar innan ett svar skickas in.
+5. När dagen är löst gör ni visualiseringen och reflektionen, och Claude öppnar en PR.
 
-    /// <summary>
-    /// Expects '{Year}_' before the usual file name, i.e. 2033_01.txt.
-    /// Based in <see cref="AoCHelper.BaseProblem.InputFilePath"/> original implementation
-    /// </summary>
-    public override string InputFilePath
-    {
-        get
-        {
-            var index = CalculateIndex().ToString("D2");
+Inget startar av sig självt och inget svar skickas utan ditt ja. Dagar som inte hinns förblir ogjorda.
+Hela arbetsgången står i skillen [`.claude/skills/aoc-dag/SKILL.md`](.claude/skills/aoc-dag/SKILL.md).
 
-            return Path.Combine(InputFileDirPath, $"{Year}_{index}.{InputFileExtension.TrimStart('.')}");
-        }
-    }
-}
-```
+## Visualiseringar
 
-### Solver usage
+En dag som implementerar `IVisualizedDay` kan animeras i terminalen (`visualize <år> <dag> --input <fil>`).
+Varje visualisering börjar med en grillning och en prototyp tillsammans med kaptenen innan något spelas in eller publiceras.
+Som standard körs den på pusslets eget exempel eller på egen påhittad indata (i git-ignorerade `inputs/`), aldrig på
+kaptenens indata, om inte kaptenen bestämt annat i grillningen.
+`scripts/record.sh <år> <dag> --input <fil>` spelar in animationen med [asciinema](https://docs.asciinema.org/) till
+`docs/<år>/<dd>.cast` och gör en GIF med [agg](https://github.com/asciinema/agg). Lokalt på macOS:
+`brew install asciinema agg`. `RECORD_SIZE=120x60` låser terminalstorleken i inspelningen. Utan `--input` hämtas och används den riktiga indatan.
 
-Basic 'runner' example:
+En visualisering visar hur lösningen arbetar, som de som delas i Advent of Code-communityt. Den skriver inte ut
+indatans text rakt av, och pusslets exempel och indatafiler läggs aldrig i `docs/`.
 
-```csharp
-using AoCHelper;
-using System.Reflection;
+Pages-sajten byggs från `docs/` med Jekyll när `main` ändras (inställningen Settings → Pages → Source ska vara
+*GitHub Actions*); pull requests bygger sajten utan att publicera den. Sajten har en sida per år
+(`docs/<år>/index.md`) som listar dagarna, och en sida per dag (`docs/<år>/<dd>.md`) med visualisering och reflektion.
+Mallen för en dagsida är [`docs/_mallar/dag.md`](docs/_mallar/dag.md).
 
-await Solver.SolveAll(opt =>
-{
-    opt.ShowConstructorElapsedTime = true;
-    opt.ShowTotalElapsedTimePerDay = true;
-    opt.ProblemAssemblies = [
-        Assembly.GetAssembly(typeof(AoC_2020.Base2020Day))!,
-        Assembly.GetAssembly(typeof(AoC_2021.Base2021Day))!,
-        Assembly.GetAssembly(typeof(AoC_2022.Day02))!,
-        .. opt.ProblemAssemblies];
-});
-```
+## Gamla år
 
-You probably want to customize this so that it accepts a command line argument to specify the year to run.
-Or, if you're lazy, you can just comment the assembly lines of previous years.
+2018–2022 är porterade från de gamla repona (som inte rörs), utan deras indatafiler och utan git-historik. Bara dagar där
+minst en del var löst följde med. Lösningarna är omskrivna till dagens struktur och ger samma svar som originalen på
+originalens indata, med några rättelser:
+
+- 2022 dag 4 del 1 räknade också intervall som bara delvis överlappar. Rättad lösning ger 450 (originalet gav 643).
+- 2018 dag 1 del 2 räknar nu startfrekvensen 0 som sedd, 2020 dag 1 använder aldrig samma post två gånger, 2020 dag 10
+  multiplicerar bara 1- och 3-steg, och 2020 dag 4 kräver nio siffror i `pid`. Svaren på originalens indata är oförändrade.
+- 2018 dag 5 löses med en stack i stället för upprepade strängbyten (från cirka 6 s till några millisekunder).
+
+Svaren finns i `tests/AdventOfCode.Test/Years/RealInputTests.cs` och kontrolleras när indatan finns lokalt.

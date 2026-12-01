@@ -1,0 +1,28 @@
+---
+layout: default
+---
+{% capture dd %}{% if page.day < 10 %}0{% endif %}{{ page.day }}{% endcapture %}
+<h1>{{ page.year }}, dag {{ page.day }}: {{ page.title }}</h1>
+<p class="links">
+  <a href="https://adventofcode.com/{{ page.year }}/day/{{ page.day }}">Pusslet</a> ·
+  <a href="{{ site.github.repository_url }}/blob/main/src/AoC{{ page.year }}/Day{{ dd }}.cs">Lösningen</a>
+</p>
+
+<section class="visualization">
+  {% if page.cast %}
+  <div id="cast"></div>
+  <script src="https://cdn.jsdelivr.net/npm/asciinema-player@3.19.0/dist/bundle/asciinema-player.min.js"></script>
+  <script>
+    AsciinemaPlayer.create("{{ page.cast | relative_url }}", document.getElementById("cast"), { fit: "width", autoPlay: true, loop: true });
+  </script>
+  {% if page.gif %}<p class="gif-link"><a href="{{ page.gif | relative_url }}">Som GIF</a></p>{% endif %}
+  {% elsif page.gif %}
+  <img src="{{ page.gif | relative_url }}" alt="Visualisering av {{ page.year }} dag {{ page.day }}">
+  {% elsif page.image %}
+  <img src="{{ page.image | relative_url }}" alt="Visualisering av {{ page.year }} dag {{ page.day }}">
+  {% endif %}
+</section>
+
+<article class="reflection">
+  {{ content }}
+</article>

@@ -1,0 +1,6 @@
+title: Advent of Code
+description: Lösningar, visualiseringar och reflektioner, ett år i taget.
+lang: sv
+# Pusselindata publiceras aldrig här, bara visualiseringar och reflektioner.
+exclude:
+  - _mallar
