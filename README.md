@@ -36,7 +36,7 @@ dotnet run --project src/Runner -- 2026 1                   # lös en dag (hämt
 dotnet run --project src/Runner -- 2026 1 --input fil.txt   # kör en dag på en annan fil, t.ex. pusslets exempel
 dotnet run --project src/Runner -- fetch 2026 1             # hämta bara indatan
 dotnet run --project src/Runner -- submit 2026 1 1 12345    # skicka in ett svar (del 1)
-dotnet run --project src/Runner -- visualize 2026 1         # spela upp dagens visualisering i terminalen
+dotnet run --project src/Runner -- visualize 2026 1 --input fil.txt  # spela upp visualiseringen i terminalen
 dotnet test                                                  # tester; de som kräver din indata hoppas över utan den
 ```
 
