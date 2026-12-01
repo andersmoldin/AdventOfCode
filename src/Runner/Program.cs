@@ -28,6 +28,7 @@ try
         Solve(var year, var days) => SolveAsync([.. days.Select(day => Find(year, day))]),
         SolveFile(var year, var day, var path) => SolveFileAsync(year, day, path),
         Fetch(var year, var day) => FetchAsync(year, day),
+        Puzzle puzzle => PuzzleAsync(puzzle),
         Submit submit => SubmitAsync(submit),
         Visualize visualize => VisualizeAsync(visualize),
         Help(null) => Task.FromResult(PrintUsage()),
@@ -110,6 +111,20 @@ async Task<int> FetchAsync(int year, int day)
     var existed = File.Exists(store.PathFor(year, day));
     var path = await store.GetOrDownloadAsync(year, day, Download);
     Console.WriteLine(existed ? $"Redan hämtad: {path}" : $"Hämtad: {path}");
+    return 0;
+}
+
+async Task<int> PuzzleAsync(Puzzle command)
+{
+    var (year, day, part1Solved) = command;
+    var log = SubmissionLog.For(store, year, day, TimeProvider.System);
+    var saved = await store.GetOrDownloadPuzzleAsync(
+        year, day, part1Solved || log.CorrectAnswer(1) is not null,
+        (y, d, cancellationToken) => Client().DownloadPuzzlePageAsync(y, d, cancellationToken));
+
+    // Only the path and the part count are printed: the text itself is read from the file.
+    var parts = saved.Parts == 1 ? "del 1" : "del 1 och 2";
+    Console.WriteLine($"{(saved.Downloaded ? "Hämtad" : "Redan hämtad")} ({parts}): {saved.Path}");
     return 0;
 }
 

@@ -1,6 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <PackageReference Include="AngleSharp" Version="1.11.0" />
     <PackageReference Include="AoCHelper" Version="5.0.0" />
   </ItemGroup>
 

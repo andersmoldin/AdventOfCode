@@ -104,6 +104,32 @@ public class AocClientTests
     }
 
     [Test]
+    public async Task DownloadPuzzlePage_asks_for_the_days_page_with_the_same_cookie_and_user_agent()
+    {
+        var (client, http, _, temp) = Create(body: "<main></main>");
+        using var _t = temp;
+
+        var page = await client.DownloadPuzzlePageAsync(2026, 3);
+
+        var request = http.Requests.Single().Request;
+        Assert.That(page, Is.EqualTo("<main></main>"));
+        Assert.That(request.RequestUri, Is.EqualTo(new Uri("https://adventofcode.com/2026/day/3")));
+        Assert.That(request.Headers.GetValues("Cookie").Single(), Is.EqualTo("session=secret123"));
+        Assert.That(request.Headers.UserAgent.ToString(), Is.EqualTo(AocClient.DefaultUserAgent));
+    }
+
+    [Test]
+    public async Task DownloadPuzzlePage_refuses_before_the_puzzle_unlocks_without_asking_the_server()
+    {
+        var (client, http, _, temp) = Create(now: new DateTimeOffset(2026, 12, 3, 4, 59, 0, TimeSpan.Zero));
+        using var _t = temp;
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => client.DownloadPuzzlePageAsync(2026, 3));
+
+        Assert.That(http.Requests, Is.Empty);
+    }
+
+    [Test]
     public async Task SubmitAnswer_posts_level_and_answer_and_reads_the_verdict()
     {
         var (client, http, _, temp) = Create(body: "<main><article><p>That's the right answer!  You are one gold star closer.</p></article></main>");
