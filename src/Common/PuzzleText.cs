@@ -21,6 +21,12 @@ public sealed partial record PuzzleText(string Markdown, int Parts)
             throw new InvalidOperationException("Sidan från adventofcode.com innehåller ingen pusseltext (article.day-desc).");
         }
 
+        if (articles.Length > 2)
+        {
+            throw new InvalidOperationException(
+                $"Sidan från adventofcode.com har {articles.Length} delar med pusseltext; väntade en eller två. Sidans uppbyggnad kan ha ändrats.");
+        }
+
         return new PuzzleText(string.Join("\n\n", articles.Select(Blocks)) + "\n", articles.Length);
     }
 
@@ -87,8 +93,7 @@ public sealed partial record PuzzleText(string Markdown, int Parts)
     {
         IText text => WhitespaceRegex().Replace(text.Data, " "),
         IElement { LocalName: "br" } => "\n",
-        // The site marks an example's answer as <code><em>…</em></code>; markdown needs the emphasis outside.
-        IElement { LocalName: "code" } code => code.QuerySelector("em") is null ? CodeSpan(code) : $"**{CodeSpan(code)}**",
+        IElement { LocalName: "code" } code => IsEmphasisedAsAWhole(code) ? $"**{CodeSpan(code)}**" : CodeSpan(code),
         IElement { LocalName: "em" } em => $"**{Children(em)}**",
         IElement { LocalName: "a" } link when link.GetAttribute("href") is { } href =>
             $"[{Children(link)}]({new Uri(AocClient.Site, href).AbsoluteUri})",
@@ -97,6 +102,11 @@ public sealed partial record PuzzleText(string Markdown, int Parts)
     };
 
     private static string Children(IElement element) => string.Concat(element.ChildNodes.Select(Inline));
+
+    // The site marks an example's answer as <code><em>…</em></code>; markdown needs the emphasis outside the code.
+    // Inside an <em> the text is already emphasised.
+    private static bool IsEmphasisedAsAWhole(IElement code) =>
+        code.QuerySelector("em")?.TextContent == code.TextContent && code.Closest("em") is null;
 
     private static string CodeSpan(IElement code) =>
         code.TextContent.Contains('`') ? $"`` {code.TextContent} ``" : $"`{code.TextContent}`";

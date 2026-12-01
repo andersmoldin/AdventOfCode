@@ -16,7 +16,7 @@ Kommandon körs från repo-roten med `dotnet run --project src/Runner -- …`; `
 ## Steg 1: Förbered dagen
 
 1. Hämta indatan: `dotnet run --project src/Runner -- fetch <år> <dag>`. Den hamnar i `inputs/`, som är git-ignorerad. Läs inte upp eller citera indatan för kaptenen; den är kaptenens pusseldata.
-2. Hämta pusseltexten: `dotnet run --project src/Runner -- puzzle <år> <dag>`. Läs filen som kommandot skriver ut (`inputs/<år>/<dd>.puzzle.md`). Du upprepar inte texten och kopierar den aldrig till en spårad fil. Misslyckas hämtningen: berätta felet och be kaptenen klistra in pusseltexten här, eller beskriva den; även då hamnar den inte i någon spårad fil.
+2. Hämta pusseltexten: `dotnet run --project src/Runner -- puzzle <år> <dag>`. Läs filen som kommandot skriver ut (`inputs/<år>/<dd>.puzzle.md`). Du upprepar inte texten och kopierar den aldrig till en spårad fil. Säger kaptenen att del 1 redan är löst (t.ex. i webbläsaren) och filen bara har del 1, lägg till `--part1-solved`. Misslyckas hämtningen: berätta felet och be kaptenen klistra in pusseltexten här, eller beskriva den; även då hamnar den inte i någon spårad fil.
 3. Klart när indatan finns och du har pusseltexten. Säg då bara att du är redo och att kaptenen börjar resonera.
 
 ## Steg 2: Hjälptrappan (kaptenen resonerar, du kodar inte)

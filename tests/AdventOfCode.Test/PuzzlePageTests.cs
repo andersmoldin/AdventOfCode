@@ -74,6 +74,24 @@ public class PuzzlePageTests
     }
 
     [Test]
+    public void Code_is_emphasised_only_when_all_of_it_is_and_never_twice()
+    {
+        var puzzle = PuzzleText.FromPage(Page("""
+            <article class="day-desc"><p><code>1 + <em>2</em></code> gives <em>exactly <code><em>3</em></code></em>.</p></article>
+            """));
+
+        Assert.That(puzzle.Markdown, Is.EqualTo("`1 + 2` gives **exactly `3`**.\n"));
+    }
+
+    [Test]
+    public void A_page_with_more_than_two_parts_is_an_error()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => PuzzleText.FromPage(Page(PartOne, PartTwo, PartTwo)));
+
+        Assert.That(error!.Message, Does.Contain("3 delar"));
+    }
+
+    [Test]
     public void A_page_without_puzzle_text_is_an_error()
     {
         var error = Assert.Throws<InvalidOperationException>(() => PuzzleText.FromPage("<main><p>Please wait.</p></main>"));
