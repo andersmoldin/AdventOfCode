@@ -10,11 +10,15 @@ Varje löst dag får en visualisering och en kort reflektion på [GitHub Pages](
 Pusslen löses som en läroprocess: du resonerar dig fram, Claude hjälper ett trappsteg i taget och skriver koden efter
 ditt angreppssätt. Se [Starta en dag](#starta-en-dag-i-claudeaicode).
 
-## Indata stannar lokalt
+## Indata och pusseltext stannar lokalt
 
-Advent of Code ber att pusselindata inte publiceras, och repot är publikt. Därför:
+Advent of Code ber att pusselindata och pusseltexter inte publiceras, och repot är publikt. Därför:
 
 - Indata hämtas av verktyget och sparas i `inputs/<år>/<dd>.txt`, som är git-ignorerad. `AOC_INPUT_DIR` pekar ut en annan mapp.
+- Pusseltexten hämtas av `puzzle` och sparas som markdown i `inputs/<år>/<dd>.puzzle.md`, med de delar sidan visar.
+  Den hämtas igen först när del 2 saknas och del 1 är löst (enligt svarsloggen, eller `--part1-solved` när svaret
+  skickats i webbläsaren). Visar sidan då inte del 2, till exempel för att sessionskakan gått ut, avbryts kommandot med
+  ett fel och den sparade texten behålls.
 - Sessionskakan skrivs aldrig någonstans. Den når adventofcode.com på ett av två sätt:
   - **Lokalt:** verktyget läser den från miljövariabeln `AOC_SESSION`, annars från filen `inputs/.session`, och skickar
     den som `Cookie: session=…`. Saknas den stoppas hämtningen med ett tydligt fel.
@@ -22,11 +26,11 @@ Advent of Code ber att pusselindata inte publiceras, och repot är publikt. Där
     `Cookie: session=…` för adventofcode.com, så kakan finns aldrig i VM:en. Verktyget märker att det kör i molnet
     (`CLAUDE_CODE_REMOTE=true`) och skickar då ingen egen Cookie-header när `AOC_SESSION` saknas.
 - Varje indata hämtas en gång och cachas. Förfrågningar till adventofcode.com ligger minst 5 sekunder isär, även mellan
-  körningar, och ingen indata begärs innan pusslet låses upp (06:00 svensk tid).
+  körningar, och varken indata eller pusseltext begärs innan pusslet låses upp (06:00 svensk tid).
 - User-Agent är generisk. Vill du ange kontaktuppgifter till Advent of Code, som sajten uppmuntrar, sätt `AOC_USER_AGENT`.
 - Svar skickas bara med kommandot `submit`. En logg per dag (`inputs/<år>/<dd>.answers.json`) stoppar dubbletter, svar
   utanför kända gränser (för högt/lågt) och svar under sajtens väntetid.
-- CI kör `scripts/check-no-inputs.sh`, som fäller bygget om något som liknar indata eller en sessionskaka är spårat.
+- CI kör `scripts/check-no-inputs.sh`, som fäller bygget om något som liknar indata, en sparad pusseltext eller en sessionskaka är spårat.
 
 Sessionskakan hittar du i webbläsaren när du är inloggad på adventofcode.com: utvecklarverktyg, Application/Lagring,
 Cookies, värdet av `session`.
@@ -40,6 +44,7 @@ dotnet run --project src/Runner -- --help                   # alla kommandon
 dotnet run --project src/Runner -- 2026 1                   # lös en dag (hämtar indata som saknas)
 dotnet run --project src/Runner -- 2026 1 --input fil.txt   # kör en dag på en annan fil, t.ex. pusslets exempel
 dotnet run --project src/Runner -- fetch 2026 1             # hämta bara indatan
+dotnet run --project src/Runner -- puzzle 2026 1            # hämta pusseltexten (del 2 när del 1 är löst)
 dotnet run --project src/Runner -- submit 2026 1 1 12345    # skicka in ett svar (del 1)
 dotnet run --project src/Runner -- visualize 2026 1 --input fil.txt  # spela upp visualiseringen i terminalen
 dotnet test                                                  # tester; de som kräver din indata hoppas över utan den
@@ -69,8 +74,9 @@ Varje dag:
 
 1. Öppna dagens pussel på adventofcode.com i ett webbläsarfönster.
 2. Starta en session i claude.ai/code mot repot och skriv `/aoc-dag 2026 1` (år och dag).
-3. Klistra in pusseltexten när Claude ber om den, och resonera. Be om hjälp när du kör fast; den kommer ett trappsteg i taget:
-   1 förstå uppgiften, 2 pekare, 3 angreppssätt, 5 genomgång.
+3. Claude hämtar indatan och pusseltexten (del 2 när del 1 är löst); klistra in texten bara om hämtningen misslyckas.
+   Resonera, och be om hjälp när du kör fast; den kommer ett trappsteg i taget:
+   1 förstå uppgiften, 2 pekare, 3 angreppssätt, 4 genomgång.
 4. När du har ett angreppssätt skriver Claude koden, kör exemplet och din indata, och frågar innan ett svar skickas in.
 5. När dagen är löst gör ni visualiseringen och reflektionen, och Claude öppnar en PR.
 

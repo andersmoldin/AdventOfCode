@@ -18,15 +18,15 @@ public sealed record SubmissionResponse(Verdict Verdict, string Message, TimeSpa
 
 /// <summary>
 /// The only code that talks to adventofcode.com. It follows the site's automation rules:
-/// every request goes through <see cref="RequestThrottle"/>, inputs are never requested before they unlock
-/// (and are cached by <see cref="InputStore"/>, so each is downloaded once), and the User-Agent is generic.
+/// every request goes through <see cref="RequestThrottle"/>, nothing is requested before it unlocks
+/// (and <see cref="InputStore"/> caches inputs and puzzle texts, so each is downloaded only when needed), and the User-Agent is generic.
 /// </summary>
 public sealed partial class AocClient
 {
     public const string DefaultUserAgent = "AdventOfCodeInputTool/1.0 (.NET; cached; throttled)";
     public const string UserAgentVariable = "AOC_USER_AGENT";
 
-    private static readonly Uri Site = new("https://adventofcode.com/");
+    internal static readonly Uri Site = new("https://adventofcode.com/");
 
     private readonly HttpClient _http;
     private readonly string? _session;
@@ -53,7 +53,14 @@ public sealed partial class AocClient
             TimeProvider.System,
             Environment.GetEnvironmentVariable(UserAgentVariable));
 
-    public async Task<string> DownloadInputAsync(int year, int day, CancellationToken cancellationToken = default)
+    public Task<string> DownloadInputAsync(int year, int day, CancellationToken cancellationToken = default) =>
+        GetUnlockedAsync(year, day, $"{year}/day/{day}/input", cancellationToken);
+
+    /// <summary>The day's HTML page, with the puzzle text for every part the session can see.</summary>
+    public Task<string> DownloadPuzzlePageAsync(int year, int day, CancellationToken cancellationToken = default) =>
+        GetUnlockedAsync(year, day, $"{year}/day/{day}", cancellationToken);
+
+    private async Task<string> GetUnlockedAsync(int year, int day, string path, CancellationToken cancellationToken)
     {
         var unlocksAt = AocCalendar.UnlocksAt(year, day);
         if (_time.GetUtcNow() < unlocksAt)
@@ -62,7 +69,7 @@ public sealed partial class AocClient
                 $"{year} dag {day} låses upp {unlocksAt.ToLocalTime():yyyy-MM-dd HH:mm} lokal tid. Ingen förfrågan skickades.");
         }
 
-        using var request = NewRequest(HttpMethod.Get, $"{year}/day/{day}/input");
+        using var request = NewRequest(HttpMethod.Get, path);
         return await SendAsync(request, cancellationToken);
     }
 

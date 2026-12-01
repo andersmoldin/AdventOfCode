@@ -16,7 +16,7 @@ Kommandon körs från repo-roten med `dotnet run --project src/Runner -- …`; `
 ## Steg 1: Förbered dagen
 
 1. Hämta indatan: `dotnet run --project src/Runner -- fetch <år> <dag>`. Den hamnar i `inputs/`, som är git-ignorerad. Läs inte upp eller citera indatan för kaptenen; den är kaptenens pusseldata.
-2. Be kaptenen klistra in pusseltexten (del 1, senare del 2) här, eller beskriva den. Du läser den, men upprepar den inte och lägger den aldrig i en fil i repot.
+2. Hämta pusseltexten: `dotnet run --project src/Runner -- puzzle <år> <dag>`. Läs filen som kommandot skriver ut (`inputs/<år>/<dd>.puzzle.md`). Du upprepar inte texten och kopierar den aldrig till en spårad fil. Misslyckas hämtningen: berätta felet och be kaptenen klistra in pusseltexten här, eller beskriva den; även då hamnar den inte i någon spårad fil.
 3. Klart när indatan finns och du har pusseltexten. Säg då bara att du är redo och att kaptenen börjar resonera.
 
 ## Steg 2: Hjälptrappan (kaptenen resonerar, du kodar inte)
@@ -28,9 +28,9 @@ Kaptenen försöker först. Du lyssnar, ställer frågor som får kaptenen att t
 | 1 Förstå uppgiften | Uppgiften med egna ord och ett litet eget exempel som räknas för hand tillsammans. |
 | 2 Pekare | Vilken problemtyp det är och vilket begrepp att läsa på (t.ex. "bredden-först-sökning", "intervallöverlapp"). Inget om hur det används här. |
 | 3 Angreppssätt | Algoritmen i ord eller pseudokod. Ingen C#. |
-| 5 Genomgång | Först här visas en lösning, steg för steg, och kaptenen förklarar tillbaka varje steg innan nästa. |
+| 4 Genomgång | Först här visas en lösning, steg för steg, och kaptenen förklarar tillbaka varje steg innan nästa. |
 
-Trappan har steg 1, 2, 3 och 5, så efter 3 kommer 5. Varje trappsteg ger kaptenen nästa tanke, inte svaret. Säg vilket trappsteg du ger ("Trappsteg 2, en pekare: …").
+Varje trappsteg ger kaptenen nästa tanke, inte svaret. Säg vilket trappsteg du ger ("Trappsteg 2, en pekare: …").
 
 Klart när kaptenen har beskrivit ett angreppssätt med egna ord och ber dig koda det.
 
@@ -47,9 +47,9 @@ Klart när exemplet ger rätt svar och den riktiga indatan ger ett svar. Ger exe
 
 1. Visa svaret och fråga: "Ska jag skicka in `<svar>` för del <n>?" Vänta på ett uttryckligt ja i just den frågan.
 2. Efter ja: `dotnet run --project src/Runner -- submit <år> <dag> <del> <svar>`. Verktyget vägrar själv dubbletter, svar utanför kända gränser (för högt/lågt) och svar under Advent of Codes väntetid; försök aldrig ta dig runt det.
-3. Rätt svar: fortsätt med del 2 i steg 2 (be om pusseltexten för del 2), eller med steg 5 när båda delarna är lösta. Fel svar: berätta vad sajten sa (t.ex. för högt) och gå tillbaka till resonemanget i steg 2.
+3. Rätt svar på del 1: hämta del 2 direkt med `dotnet run --project src/Runner -- puzzle <år> <dag>`, läs filen igen (samma regler som i steg 1, även om hämtningen misslyckas) och fortsätt med del 2 i steg 2. Rätt svar på del 2: fortsätt med steg 5. Fel svar: berätta vad sajten sa (t.ex. för högt) och gå tillbaka till resonemanget i steg 2.
 
-Kaptenen kan också skicka in själv i webbläsaren; fråga då vad sajten svarade.
+Kaptenen kan också skicka in själv i webbläsaren; fråga då vad sajten svarade. Var del 1 rätt, hämta del 2 med `dotnet run --project src/Runner -- puzzle <år> <dag> --part1-solved` (svarsloggen känner inte till svaret) och fortsätt som ovan.
 
 ## Steg 5: Visualisering och reflektion
 
