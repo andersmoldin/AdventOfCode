@@ -1,9 +1,7 @@
-using Common;
-
 namespace AoC2020;
 
-/// <summary>Seating System. Only part 1 was solved. Also the example visualization: <c>visualize 2020 11</c>.</summary>
-public class Day11 : Base2020Day, IVisualizedDay
+/// <summary>Seating System. Only part 1 was solved.</summary>
+public class Day11 : Base2020Day
 {
     public Day11() { }
 
@@ -47,31 +45,9 @@ public class Day11 : Base2020Day, IVisualizedDay
         }
     }
 
-    private static int Occupied(char[][] layout) => layout.Sum(row => row.Count(seat => seat == '#'));
-
-    public override ValueTask<string> Solve_1() => new(Occupied(Rounds().Last()).ToString());
+    public override ValueTask<string> Solve_1() => new(Rounds().Last().Sum(row => row.Count(seat => seat == '#')).ToString());
 
     public override ValueTask<string> Solve_2() => throw new NotImplementedException();
-
-    /// <summary>One frame per round: floor dim, empty seats blue, occupied seats gold.</summary>
-    public async Task VisualizeAsync(TerminalAnimation animation, CancellationToken cancellationToken)
-    {
-        var round = 0;
-
-        foreach (var layout in Rounds())
-        {
-            var frame = Ansi.RenderGrid(layout, seat => seat switch
-            {
-                '#' => new Rgb(255, 255, 102),
-                'L' => new Rgb(90, 140, 255),
-                _ => new Rgb(60, 60, 80),
-            });
-
-            await animation.FrameAsync($"Runda {round++}, upptagna: {Occupied(layout)}\n\n{frame}\n", cancellationToken);
-        }
-
-        await animation.HoldAsync(TimeSpan.FromSeconds(2), cancellationToken);
-    }
 
     private static int OccupiedNeighbours(char[][] layout, int row, int column)
     {

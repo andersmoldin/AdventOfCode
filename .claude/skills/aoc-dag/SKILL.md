@@ -54,8 +54,8 @@ Kaptenen kan också skicka in själv i webbläsaren; fråga då vad sajten svara
 ## Steg 5: Visualisering och reflektion
 
 1. Lägg till svaren i `tests/AdventOfCode.Test/Years/RealInputTests.cs` och kör `dotnet test`.
-2. Låt dagen implementera `IVisualizedDay` (se `src/AoC2020/Day11.cs`): animera hur lösningen arbetar, steg för steg, i stället för att skriva ut indatans text. `TerminalAnimation` och `Ansi.RenderGrid` finns i `src/Common/TerminalAnimation.cs`. Prova med `dotnet run --project src/Runner -- visualize <år> <dag>`.
-3. Spela in: `scripts/record.sh <år> <dag>` ger `docs/<år>/<dd>.cast` och `.gif`. Blir `.cast` större än ett par MB, använd bara GIF:en på sidan.
+2. Grilla och prototypa visualiseringen tillsammans med kaptenen innan något spelas in eller publiceras: vad ska synas, hur ser en bildruta ut, vilken indata ska den köras på. Som standard körs den på pusslets eget exempel eller på egen påhittad indata, sparad i git-ignorerade `inputs/` (checkas aldrig in), aldrig på kaptenens indata, om inte kaptenen säger annat i grillningen. Låt dagen implementera `IVisualizedDay` och animera hur lösningen arbetar, steg för steg; `TerminalAnimation` och `Ansi.RenderGrid` finns i `src/Common/TerminalAnimation.cs`. Prova med `dotnet run --project src/Runner -- visualize <år> <dag> --input <fil>` och visa kaptenen innan ni går vidare.
+3. Spela in när kaptenen godkänt prototypen: `scripts/record.sh <år> <dag> --input <fil>` ger `docs/<år>/<dd>.cast` och `.gif`. Blir `.cast` större än ett par MB, använd bara GIF:en på sidan.
 4. Skriv reflektionen i `docs/<år>/<dd>.md` utifrån mallen `docs/_mallar/dag.md`, tillsammans med kaptenen: vad uppgiften lärde ut, andra sätt att lösa den och hur lösningen skalar. Visa med egna små exempel, tabeller och mätningar hellre än att beskriva.
 5. Kör `scripts/check-no-inputs.sh`, committa på sessionens gren och öppna en PR som kaptenen själv godkänner.
 

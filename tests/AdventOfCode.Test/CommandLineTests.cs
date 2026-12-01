@@ -43,10 +43,12 @@ public class CommandLineTests
         Assert.That(CommandLine.Parse(["submit", "2026", "4", "2", "abc"]), Is.EqualTo(new Submit(2026, 4, 2, "abc")));
 
     [Test]
-    public void Visualize_takes_an_optional_frame_delay()
+    public void Visualize_takes_an_optional_frame_delay_and_input_file()
     {
-        Assert.That(CommandLine.Parse(["visualize", "2026", "4"]), Is.EqualTo(new Visualize(2026, 4, null)));
-        Assert.That(CommandLine.Parse(["visualize", "2026", "4", "--delay-ms", "20"]), Is.EqualTo(new Visualize(2026, 4, 20)));
+        Assert.That(CommandLine.Parse(["visualize", "2026", "4"]), Is.EqualTo(new Visualize(2026, 4, null, null)));
+        Assert.That(CommandLine.Parse(["visualize", "2026", "4", "--delay-ms", "20"]), Is.EqualTo(new Visualize(2026, 4, 20, null)));
+        Assert.That(CommandLine.Parse(["visualize", "2026", "4", "--input", "inputs/ex.txt"]), Is.EqualTo(new Visualize(2026, 4, null, "inputs/ex.txt")));
+        Assert.That(CommandLine.Parse(["visualize", "2026", "4", "--input", "e.txt", "--delay-ms", "5"]), Is.EqualTo(new Visualize(2026, 4, 5, "e.txt")));
     }
 
     [TestCase("submit", "2026", "4", "3", "abc")]
@@ -54,6 +56,10 @@ public class CommandLineTests
     [TestCase("fetch", "2026")]
     [TestCase("2026", "x")]
     [TestCase("hello")]
+    [TestCase("visualize", "2026", "4", "--input")]
+    [TestCase("visualize", "2026", "4", "--delay-ms", "-1")]
+    [TestCase("visualize", "2026", "4", "--delay-ms", "1", "--delay-ms", "2")]
+    [TestCase("visualize", "2026", "4", "--fast")]
     [TestCase("2026", "13")]
     public void Anything_else_is_explained_instead_of_guessed(params string[] args)
     {

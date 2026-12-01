@@ -140,9 +140,18 @@ async Task<int> SubmitAsync(Submit submit)
 async Task<int> VisualizeAsync(Visualize command)
 {
     var entry = Find(command.Year, command.Day);
-    await EnsureInputAsync(entry);
+    object? instance;
+    if (command.InputPath is { } path)
+    {
+        instance = Activator.CreateInstance(entry.Type, await File.ReadAllTextAsync(path));
+    }
+    else
+    {
+        await EnsureInputAsync(entry);
+        instance = Activator.CreateInstance(entry.Type);
+    }
 
-    if (Activator.CreateInstance(entry.Type) is not IVisualizedDay visualized)
+    if (instance is not IVisualizedDay visualized)
     {
         throw new InvalidOperationException($"{entry.Type.FullName} har ingen visualisering (implementerar inte IVisualizedDay).");
     }

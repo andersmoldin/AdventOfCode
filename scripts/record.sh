@@ -3,14 +3,16 @@
 #   docs/<year>/<dd>.cast  (asciinema, played on the day page)
 #   docs/<year>/<dd>.gif   (the same recording as a GIF, made with agg)
 #
-# Usage: scripts/record.sh <year> <day> [--delay-ms N]
+# Usage: scripts/record.sh <year> <day> [--delay-ms N] [--input <file>]
+# Use --input with the puzzle's example or made-up input (kept in the git-ignored inputs/), never the real input,
+# unless the captain decided otherwise.
 # RECORD_SIZE=COLSxROWS (e.g. 120x60) fixes the recorded terminal size; otherwise the current terminal's size is used.
 # Needs: asciinema (https://docs.asciinema.org) and agg (https://github.com/asciinema/agg).
-# The day must implement IVisualizedDay. The input is fetched first if it is missing.
+# The day must implement IVisualizedDay. Without --input, the real input is fetched first if it is missing.
 set -euo pipefail
 
 if [[ $# -lt 2 ]]; then
-  echo "Användning: scripts/record.sh <år> <dag> [--delay-ms N]" >&2
+  echo "Användning: scripts/record.sh <år> <dag> [--delay-ms N] [--input <fil>]" >&2
   exit 2
 fi
 
@@ -36,15 +38,17 @@ dotnet build "$root/src/Runner" -c Release --nologo -v quiet
 cd "$root"
 runner=(dotnet artifacts/bin/Runner/release/Runner.dll)
 
-# Fetch before recording so the recording only shows the animation.
-"${runner[@]}" fetch "$year" "$day"
+# Without --input, fetch before recording so the recording only shows the animation.
+if [[ " $* " != *" --input "* ]]; then
+  "${runner[@]}" fetch "$year" "$day"
+fi
 
 command="$(printf '%q ' "${runner[@]}" visualize "$year" "$day" "$@")"
 size=()
 if [[ -n "${RECORD_SIZE:-}" ]]; then
   size=(--window-size "$RECORD_SIZE")
 fi
-asciinema rec --overwrite --quiet "${size[@]}" --command "$command" "docs/$year/$dd.cast"
+asciinema rec --overwrite --quiet ${size[@]+"${size[@]}"} --command "$command" "docs/$year/$dd.cast"
 agg "docs/$year/$dd.cast" "docs/$year/$dd.gif"
 
 echo

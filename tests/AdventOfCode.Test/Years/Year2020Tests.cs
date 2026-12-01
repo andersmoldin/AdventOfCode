@@ -118,21 +118,4 @@ public class Year2020Tests
         Assert.That(await Part1(new Day11("L.L\nLLL\nL.L\n")), Is.EqualTo("6"));
         await Assert.ThrowsAsync<NotImplementedException>(async () => await Part2(new Day11("L\n")));
     }
-
-    [Test]
-    public async Task Day11_visualization_draws_every_round_until_the_seats_settle()
-    {
-        var output = new StringWriter();
-
-        await using (var animation = new TerminalAnimation(output, TimeSpan.Zero, TimeProvider.System))
-        {
-            await new Day11("L.L\nLLL\nL.L\n").VisualizeAsync(animation, CancellationToken.None);
-        }
-
-        var screen = output.ToString();
-        Assert.That(screen, Does.Contain("Runda 0, upptagna: 0"));
-        Assert.That(screen, Does.Contain("Runda 1, upptagna: 7"), "everyone sits down");
-        Assert.That(screen, Does.Contain("Runda 2, upptagna: 6"), "the middle seat empties");
-        Assert.That(screen, Does.Not.Contain("Runda 3"), "the seats have settled");
-    }
 }

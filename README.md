@@ -67,10 +67,13 @@ Hela arbetsgången står i skillen [`.claude/skills/aoc-dag/SKILL.md`](.claude/s
 
 ## Visualiseringar
 
-En dag som implementerar `IVisualizedDay` kan animeras i terminalen (`visualize`); `src/AoC2020/Day11.cs` är ett exempel.
-`scripts/record.sh <år> <dag>` spelar in animationen med [asciinema](https://docs.asciinema.org/) till
+En dag som implementerar `IVisualizedDay` kan animeras i terminalen (`visualize <år> <dag> --input <fil>`).
+Varje visualisering börjar med en grillning och en prototyp tillsammans med kaptenen innan något spelas in eller publiceras.
+Som standard körs den på pusslets eget exempel eller på egen påhittad indata (i git-ignorerade `inputs/`), aldrig på
+kaptenens indata, om inte kaptenen bestämt annat i grillningen.
+`scripts/record.sh <år> <dag> --input <fil>` spelar in animationen med [asciinema](https://docs.asciinema.org/) till
 `docs/<år>/<dd>.cast` och gör en GIF med [agg](https://github.com/asciinema/agg). Lokalt på macOS:
-`brew install asciinema agg`. `RECORD_SIZE=120x60` låser terminalstorleken i inspelningen.
+`brew install asciinema agg`. `RECORD_SIZE=120x60` låser terminalstorleken i inspelningen. Utan `--input` hämtas och används den riktiga indatan.
 
 En visualisering visar hur lösningen arbetar, som de som delas i Advent of Code-communityt. Den skriver inte ut
 indatans text rakt av, och pusslets exempel och indatafiler läggs aldrig i `docs/`.
