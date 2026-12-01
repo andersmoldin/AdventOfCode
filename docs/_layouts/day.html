@@ -9,7 +9,9 @@ layout: default
 </p>
 
 <section class="visualization">
-  {% if page.cast %}
+  {% if page.film %}
+  <iframe src="{{ page.film | relative_url }}" title="Film: {{ page.year }} dag {{ page.day }}" loading="lazy" allowfullscreen style="display:block;width:100%;aspect-ratio:16/10;border:0;"></iframe>
+  {% elsif page.cast %}
   <div id="cast"></div>
   <script src="https://cdn.jsdelivr.net/npm/asciinema-player@3.19.0/dist/bundle/asciinema-player.min.js"></script>
   <script>
