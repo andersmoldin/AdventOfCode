@@ -101,7 +101,7 @@ public partial class Day01 : IVisualizedDay
             }
         }
 
-        await Hold(10);
+        await Hold(6);
 
         // Counting: every container in the list drops onto the stack of its kind.
         var running = new Dictionary<long, int>();
@@ -168,7 +168,7 @@ public partial class Day01 : IVisualizedDay
         })
         {
             chosen.ForEach(s => s.Lit = true);
-            await Hold(10);
+            await Hold(6);
 
             for (var k = 0; k < chosen.Count; k++)
             {
@@ -198,7 +198,7 @@ public partial class Day01 : IVisualizedDay
 
             await Hold(4);
             await StarFlight.FlyAsync(animation, canvas, f => { frame++; DrawScene(f); }, (wagonX + 4, 13), tree, tree.Earned, cancellationToken);
-            await Hold(8);
+            await Hold(4);
         }
 
         // The train leaves with its cargo while the elf waves it off.
@@ -209,11 +209,11 @@ public partial class Day01 : IVisualizedDay
             await Show();
         }
 
-        await Hold(20);
+        await Hold(15);
 
         async Task Walk(int from, int to, Stack? holding)
         {
-            var step = from < to ? 2 : -2;
+            var step = from < to ? 3 : -3;
             for (var x = from; step > 0 ? x < to : x > to; x += step)
             {
                 elf = (x, holding is not null, holding);
@@ -231,14 +231,22 @@ public partial class Day01 : IVisualizedDay
 
     private static void DrawShed(Canvas canvas)
     {
-        for (var x = 1; x <= Door - 1; x++)
+        // A low roof: a ridge on top and eaves sloping out over the walls.
+        for (var x = 3; x <= Door - 3; x++)
         {
             canvas.Put(x, 4, '_', Palette.Wood);
-            canvas.Put(x, 5, '/', Palette.Wood);
-            canvas.Put(x + 1, 6, '/', Palette.Wood);
         }
 
-        for (var y = 6; y <= Floor; y++)
+        canvas.Put(2, 5, '/', Palette.Wood);
+        canvas.Put(Door - 2, 5, '\\', Palette.Wood);
+        canvas.Put(0, 6, '/', Palette.Wood);
+        canvas.Put(Door, 6, '\\', Palette.Wood);
+        for (var x = 1; x < Door; x++)
+        {
+            canvas.Put(x, 6, '_', Palette.Wood);
+        }
+
+        for (var y = 7; y <= Floor; y++)
         {
             canvas.Put(1, y, '|', Palette.Wood);
             if (y < 13)

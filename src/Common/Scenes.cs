@@ -170,10 +170,6 @@ public sealed class ChristmasTree
             var half = RowSlots[row];
             canvas.Put(_centreX - half, _topY + 1 + row, '/', Palette.Green);
             canvas.Put(_centreX + half, _topY + 1 + row, '\\', Palette.Green);
-            for (var x = _centreX - half + 1; x < _centreX + half; x++)
-            {
-                canvas.Put(x, _topY + 1 + row, '~', new Rgb(0, 90, 0));
-            }
         }
 
         canvas.Text(_centreX - 1, _topY + 1 + RowSlots.Length, "|_|", Palette.Wood);
