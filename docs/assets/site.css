@@ -1,0 +1,31 @@
+:root {
+  --bg: #0f0f23;
+  --fg: #cccccc;
+  --accent: #00cc00;
+  --gold: #ffff66;
+  --muted: #8a8aa8;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 56rem;
+  padding: 1.5rem;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: #99ff99; }
+h1, h2, h3 { color: var(--gold); font-weight: normal; }
+header { margin-bottom: 2rem; }
+header .home { font-size: 1.2rem; }
+.crumb, .links, .empty, footer { color: var(--muted); }
+footer { margin-top: 3rem; font-size: 0.85rem; }
+.visualization img, .visualization #cast { width: 100%; }
+.reflection table { border-collapse: collapse; }
+.reflection th, .reflection td { border: 1px solid #333340; padding: 0.25rem 0.6rem; }
+pre { background: #10101a; border: 1px solid #333340; padding: 0.75rem; overflow-x: auto; }
+code { color: #ffffff; }
+ol.years, ol.days { padding-left: 2.5rem; }

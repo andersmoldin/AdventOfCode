@@ -1,0 +1,17 @@
+---
+layout: default
+---
+<h1>Advent of Code {{ page.year }}</h1>
+
+{{ content }}
+
+{% assign days = site.pages | where: "layout", "day" | where: "year", page.year | sort: "day" %}
+{% if days.size > 0 %}
+<ol class="days">
+  {% for day in days %}
+  <li value="{{ day.day }}"><a href="{{ day.url | relative_url }}">Dag {{ day.day }}: {{ day.title }}</a></li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="empty">Inga visualiseringar för {{ page.year }} än.</p>
+{% endif %}

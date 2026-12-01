@@ -1,22 +1,42 @@
-﻿using AoCHelper;
-using System.Reflection;
+using AoCHelper;
 
 namespace Common;
 
 /// <summary>
-/// This implementation relies on having different Inputs_{Year} directories per assembly/library
+/// Base class for every day in every year.
+/// <para>
+/// Real runs use the parameterless constructor: the input is read from <see cref="InputFilePath"/>,
+/// which points into the local input store (never into git, see <see cref="InputStore"/>).
+/// Tests use the <c>(string input)</c> constructor to solve a small, handwritten input.
+/// </para>
 /// </summary>
 public abstract class BaseLibraryDay : BaseDay
 {
+    private readonly string? _providedInput;
+    private string? _input;
+    private string[]? _lines;
+
+    protected BaseLibraryDay() { }
+
+    protected BaseLibraryDay(string input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        _providedInput = input;
+    }
+
     protected abstract int Year { get; }
 
+    /// <summary>The day's input file in the local input store.</summary>
+    public override string InputFilePath => InputStore.FromEnvironment().PathFor(Year, (int)CalculateIndex());
+
     /// <summary>
-    /// Two purposes:
-    /// 1. Required to make sure `dotnet run` uses output directory files, since problems aren't located in the assembly where <see cref="Solver"/> is used.
-    /// 2. Since input files for different years have the same name, they would override each other in the output directory Inputs folder if we're not careful.
+    /// The whole input with <c>\r\n</c> turned into <c>\n</c> and trailing newlines removed.
+    /// Leading whitespace and inner blank lines are kept.
     /// </summary>
-    protected override string InputFileDirPath =>
-        Path.Combine(
-            Path.GetDirectoryName(Assembly.GetEntryAssembly()!.Location)!,      // Takes care of concern 1
-            $"{base.InputFileDirPath}_{Year}");                                 // Takes care of concern 2
+    protected string Input => _input ??= Normalize(_providedInput ?? File.ReadAllText(InputFilePath));
+
+    /// <summary><see cref="Input"/> split on <c>\n</c>.</summary>
+    protected IReadOnlyList<string> Lines => _lines ??= Input.Split('\n');
+
+    private static string Normalize(string raw) => raw.ReplaceLineEndings("\n").TrimEnd('\n');
 }

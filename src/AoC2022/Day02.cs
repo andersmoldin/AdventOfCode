@@ -1,20 +1,21 @@
-﻿using Common;
+namespace AoC2022;
 
-namespace AoC_2022;
-
-public class Day02 : BaseLibraryDay
+/// <summary>Rock Paper Scissors.</summary>
+public class Day02 : Base2022Day
 {
-    /// <summary>
-    /// Since we're not using a base day, we need to override the year in every day class
-    /// </summary>
-    protected override int Year => 2022;
+    public Day02() { }
 
-    public Day02()
-    {
-        _ = File.ReadAllText(InputFilePath);
-    }
+    public Day02(string input) : base(input) { }
 
-    public override ValueTask<string> Solve_1() => new($"Solution to {ClassPrefix} {CalculateIndex()} {Year}, part 1");
+    /// <summary>Rock = 0, paper = 1, scissors = 2; the shape after another beats it.</summary>
+    private static int Score(int opponent, int me) => me + 1 + (me - opponent + 4) % 3 * 3;
 
-    public override ValueTask<string> Solve_2() => new($"Solution to {ClassPrefix} {CalculateIndex()} {Year} part 2");
+    private IEnumerable<(int Opponent, int Column)> Rounds => Lines.Select(line => (line[0] - 'A', line[2] - 'X'));
+
+    /// <summary>The second column is my shape.</summary>
+    public override ValueTask<string> Solve_1() => new(Rounds.Sum(r => Score(r.Opponent, r.Column)).ToString());
+
+    /// <summary>The second column is the outcome: X lose, Y draw, Z win.</summary>
+    public override ValueTask<string> Solve_2() =>
+        new(Rounds.Sum(r => Score(r.Opponent, (r.Opponent + r.Column + 2) % 3)).ToString());
 }
