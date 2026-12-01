@@ -51,8 +51,10 @@ DayEntry Find(int year, int day) =>
     catalog.Days.SingleOrDefault(d => d.Year == year && d.Day == day)
     ?? throw new InvalidOperationException($"{year} dag {day} är inte löst än (ingen klass Day{day:D2} i AoC{year}).");
 
-async Task EnsureInputAsync(DayEntry entry) =>
-    await store.GetOrDownloadAsync(entry.Year, entry.Day, (y, d, ct) => Client().DownloadInputAsync(y, d, ct));
+Task<string> Download(int year, int day, CancellationToken cancellationToken) =>
+    Client().DownloadInputAsync(year, day, cancellationToken);
+
+async Task EnsureInputAsync(DayEntry entry) => await store.GetOrDownloadAsync(entry.Year, entry.Day, Download);
 
 async Task<int> SolveAsync(IReadOnlyList<DayEntry> days)
 {
@@ -106,7 +108,7 @@ async Task<int> SolveFileAsync(int year, int day, string path)
 async Task<int> FetchAsync(int year, int day)
 {
     var existed = File.Exists(store.PathFor(year, day));
-    var path = await store.GetOrDownloadAsync(year, day, (y, d, ct) => Client().DownloadInputAsync(y, d, ct));
+    var path = await store.GetOrDownloadAsync(year, day, Download);
     Console.WriteLine(existed ? $"Redan hämtad: {path}" : $"Hämtad: {path}");
     return 0;
 }

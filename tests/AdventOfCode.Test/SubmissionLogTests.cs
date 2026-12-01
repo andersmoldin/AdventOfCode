@@ -87,6 +87,16 @@ public class SubmissionLogTests
         Assert.That(log.WhyNot(1, "9"), Is.Null);
     }
 
+    [Test]
+    public void An_answer_the_site_never_judged_may_be_sent_again()
+    {
+        using var temp = new TempDirectory();
+        var log = new SubmissionLog(Path.Combine(temp.Path, "05.answers.json"), new FakeTimeProvider(Start));
+        log.Record(2, "9", Response(Verdict.AlreadySolvedOrLocked));
+
+        Assert.That(log.WhyNot(2, "9"), Is.Null);
+    }
+
     [TestCase("")]
     [TestCase("1 2")]
     public void Malformed_answers_are_refused(string answer)

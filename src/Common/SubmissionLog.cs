@@ -52,7 +52,8 @@ public sealed class SubmissionLog
             return $"Advent of Code bad oss vänta till {notBefore.ToLocalTime():HH:mm:ss} ({Math.Ceiling((notBefore - now).TotalSeconds)} s kvar).";
         }
 
-        var judged = _attempts.Where(a => a.Part == part && a.Verdict is not (Verdict.TooSoon or Verdict.Unknown)).ToList();
+        // Only these verdicts say something about the answer itself.
+        var judged = _attempts.Where(a => a.Part == part && a.Verdict is Verdict.Wrong or Verdict.TooHigh or Verdict.TooLow).ToList();
         if (judged.FirstOrDefault(a => a.Answer == answer) is { } same)
         {
             return $"Svaret {answer} är redan skickat för del {part} och bedömdes {Describe(same.Verdict)}.";
@@ -87,10 +88,7 @@ public sealed class SubmissionLog
         var now = _time.GetUtcNow();
         _attempts.Add(new Attempt(part, answer, response.Verdict, now, response.Wait is { } wait ? now + wait : null));
 
-        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(_path))!);
-        var partial = _path + ".partial";
-        File.WriteAllText(partial, JsonSerializer.Serialize(_attempts, SubmissionLogJson.Default.ListAttempt));
-        File.Move(partial, _path, overwrite: true);
+        AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(_attempts, SubmissionLogJson.Default.ListAttempt), overwrite: true);
     }
 
     public static string Describe(Verdict verdict) => verdict switch

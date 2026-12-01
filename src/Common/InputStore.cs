@@ -55,13 +55,7 @@ public sealed class InputStore(string rootDirectory)
             return path;
         }
 
-        var content = await download(year, day, cancellationToken);
-
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        var partial = path + ".partial";
-        await File.WriteAllTextAsync(partial, content, cancellationToken);
-        File.Move(partial, path, overwrite: false);
-
+        AtomicFile.WriteAllText(path, await download(year, day, cancellationToken), overwrite: false);
         return path;
     }
 }

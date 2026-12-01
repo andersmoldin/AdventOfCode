@@ -45,11 +45,13 @@ dotnet test                                                  # tester; de som kr
 Engångsinställning av miljön i [claude.ai/code](https://claude.ai/code) (miljöväljaren under meddelanderutan, kugghjulet
 vid miljön):
 
-1. **Miljövariabler:** `AOC_SESSION=<din sessionskaka>`. Alla som använder miljön kan läsa värdet.
+1. **Miljövariabler:** `AOC_SESSION=<din sessionskaka>`. Alla som använder miljön kan läsa värdet. En ändring
+   gäller först i en ny session; kakan byts när du loggar ut från adventofcode.com.
 2. **Nätverk:** nivån *Limited* räcker. Lägg till under *Allowed domains* de som saknas:
    `adventofcode.com`, `builds.dotnet.microsoft.com`, `github.com`, `release-assets.githubusercontent.com`.
 3. **Setup-skript:** klistra in innehållet i [`scripts/cloud-setup.sh`](scripts/cloud-setup.sh). Det installerar
-   .NET 11 SDK samt asciinema och agg för inspelningar; .NET finns inte förinstallerat i molnmiljön.
+   .NET 11 SDK samt asciinema och agg (med kontrollerade checksummor) för inspelningar; .NET finns inte förinstallerat
+   i molnmiljön.
 
 Varje dag:
 
@@ -70,9 +72,13 @@ En dag som implementerar `IVisualizedDay` kan animeras i terminalen (`visualize`
 `docs/<år>/<dd>.cast` och gör en GIF med [agg](https://github.com/asciinema/agg). Lokalt på macOS:
 `brew install asciinema agg`. `RECORD_SIZE=120x60` låser terminalstorleken i inspelningen.
 
-Pages-sajten byggs från `docs/` med Jekyll när `main` ändras: en sida per år (`docs/<år>/index.md`) som listar dagarna,
-och en sida per dag (`docs/<år>/<dd>.md`) med visualisering och reflektion. Mallen för en dagsida är
-[`docs/_mallar/dag.md`](docs/_mallar/dag.md).
+En visualisering visar hur lösningen arbetar, som de som delas i Advent of Code-communityt. Den skriver inte ut
+indatans text rakt av, och pusslets exempel och indatafiler läggs aldrig i `docs/`.
+
+Pages-sajten byggs från `docs/` med Jekyll när `main` ändras (inställningen Settings → Pages → Source ska vara
+*GitHub Actions*); pull requests bygger sajten utan att publicera den. Sajten har en sida per år
+(`docs/<år>/index.md`) som listar dagarna, och en sida per dag (`docs/<år>/<dd>.md`) med visualisering och reflektion.
+Mallen för en dagsida är [`docs/_mallar/dag.md`](docs/_mallar/dag.md).
 
 ## Gamla år
 

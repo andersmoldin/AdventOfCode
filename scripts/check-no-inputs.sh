@@ -6,7 +6,7 @@ set -euo pipefail
 
 root="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 
-suspicious="$(git -C "$root" ls-files | grep -E -i '(^|/)inputs?(_[0-9]{4})?/|(^|/)input[^/]*\.txt$|(^|/)\.session$|(^|/)\.aoc-session$|\.answers\.json$' || true)"
+suspicious="$(git -C "$root" ls-files | grep -E -i '(^|/)inputs?(_[0-9]{4})?/|(^|/)input[^/]*\.txt$|(^|/)\.session$|(^|/)\.aoc-session$|\.answers\.json$|\.example\.txt$' || true)"
 
 if [[ -n "$suspicious" ]]; then
   echo "Dessa spårade filer ser ut som pusselindata, sessionskaka eller svarslogg och får inte finnas i repot:" >&2
