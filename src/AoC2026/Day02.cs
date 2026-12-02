@@ -1,3 +1,5 @@
+using MoreLinq;
+
 namespace AoC2026;
 
 /// <summary>Fulminating Farmland</summary>
@@ -9,13 +11,13 @@ public class Day02 : Base2026Day
 
     public Day02(string input) : base(input) { }
 
-    // d = mål − nu, och d ≤ 0 blir d + 6. Aggregate bär med sig (nu, summa) genom programmet.
+    // Varje grannpar (nu, mål) ger avståndet mål − nu, där d ≤ 0 blir d + 6: (mål − nu + 5) % 6 + 1.
     public override ValueTask<string> Solve_1() => new(
         Input.Where(Colors.Contains)
             .Select(c => Colors.IndexOf(c))
-            .Aggregate((Now: 0, Sum: 0L), (s, target) =>
-                (target, s.Sum + (target - s.Now <= 0 ? target - s.Now + 6 : target - s.Now)))
-            .Sum.ToString());
+            .Prepend(0) // starten: röd
+            .Pairwise((now, target) => (target - now + 5) % 6 + 1)
+            .Sum().ToString());
 
     public override ValueTask<string> Solve_2() => throw new NotImplementedException();
 }
