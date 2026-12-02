@@ -15,4 +15,11 @@ public class Year2026Tests
         Assert.That(await Part1(new Day01(input)), Is.EqualTo("70"));
         Assert.That(await Part2(new Day01(input)), Is.EqualTo("105"));
     }
+
+    /// <summary>r → o is 1, o → g is 2, g → r is 3 (wraps), r → r is 6: 1 + 2 + 3 + 6 = 12.</summary>
+    [Test]
+    public async Task Day02_distance_along_repeating_colors()
+    {
+        Assert.That(await Part1(new Day02("ogrr")), Is.EqualTo("12"));
+    }
 }
