@@ -39,6 +39,7 @@ public class RealInputTests
     [TestCase(typeof(AoC2022.Day05), "RTGWZTHLD", "STHGRZZFR")]
     [TestCase(typeof(AoC2022.Day06), "1707", "3697")]
     [TestCase(typeof(AoC2026.Day01), "64195560", "294123312")]
+    [TestCase(typeof(AoC2026.Day02), "3681", "5935")]
     public async Task Solves_the_real_input(Type type, string? part1, string? part2)
     {
 #pragma warning disable IL2067 // The test project is not trimmed; every day class has a public parameterless constructor.
