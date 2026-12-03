@@ -33,4 +33,14 @@ public class Year2026Tests
 
         Assert.That(await Part1(new Day03(input)), Is.EqualTo("2"));
     }
+
+    /// <summary>A diamond (0,1) (1,2) (2,1) (1,0) plus a tree at (0,0): side (1,1) from (0,1) is the only square, so 1 rotated and 0 grid-aligned.</summary>
+    [Test]
+    public async Task Day03_counts_rotated_squares()
+    {
+        const string input = "##.\n#.#\n.#.";
+
+        Assert.That(await Part1(new Day03(input)), Is.EqualTo("0"));
+        Assert.That(await Part2(new Day03(input)), Is.EqualTo("1"));
+    }
 }
