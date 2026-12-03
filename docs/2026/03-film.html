@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foggy Forest – film · Advent of Code 2026, dag 3</title>
+<style>
+  :root { color-scheme: light; --bg: #dfe6e3; --fg: #2a3a30; --accent: #2d6a3a; --gold: #b08000; --muted: #5a6a60; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--fg); overflow: hidden;
+    font: 14px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+  body { display: flex; flex-direction: column; }
+  #wrap { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; cursor: pointer; }
+  #stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: var(--bg);
+    user-select: none; -webkit-user-select: none; }
+  #stage table { border-collapse: collapse; }
+  #overlay { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; }
+  #overlay span { position: absolute; white-space: pre; font-weight: bold; }
+  #status { position: absolute; inset: 0; margin: 0; display: flex; align-items: center; justify-content: center;
+    color: var(--muted); text-align: center; padding: 1rem; pointer-events: none; }
+  #controls { flex: 0 0 auto; display: flex; align-items: center; gap: .5rem; padding: .35rem .5rem;
+    border-top: 1px solid #b8c4be; background: #d2dbd7; }
+  #controls button { font: inherit; color: var(--accent); background: none; border: 1px solid #b8c4be;
+    padding: .2rem .55rem; cursor: pointer; white-space: nowrap; }
+  #controls button:hover, #controls button:focus-visible { color: #14401f; border-color: var(--accent); outline: none; }
+  #seek { flex: 1 1 auto; min-width: 3rem; accent-color: var(--gold); cursor: pointer; }
+  #time { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  #shot { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 30vw; }
+  @media (max-width: 600px) { #shot { display: none; } #controls { gap: .35rem; font-size: 12px; } }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<main id="wrap" title="Klicka för att spela eller pausa">
+  <div id="stage" role="img" aria-label="ASCII-film: nissarna räknar kvadrater av träd i en dimmig skog"><div id="overlay"></div></div>
+  <p id="status">Laddar filmen …</p>
+</main>
+<div id="controls">
+  <button id="play" type="button" aria-label="Spela eller pausa">Pausa</button>
+  <button id="restart" type="button">Börja om</button>
+  <input id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Filmens förlopp">
+  <span id="time">0:00 / 0:00</span>
+  <span id="shot"></span>
+</div>
+<script type="module">
+  import { startFilm } from '../assets/films/2026-03.js';
+  startFilm().catch((err) => {
+    console.error(err);
+    document.getElementById('status').textContent = 'Filmen kunde inte laddas.';
+  });
+</script>
+</body>
+</html>
