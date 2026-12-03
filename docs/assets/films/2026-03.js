@@ -592,7 +592,7 @@ function makeMap(W = 22, H = 15, seed = 2026_03) {
   for (let y = 1; y < H; y += 3) for (let x = 1; x < 12; x += 3) if (r() < 0.8) g[y][x] = true;
   for (let i = -8; i <= 8; i++) for (let j = -8; j <= 8; j++) {
     const y = 7 + i + 2 * j, x = 16 + 2 * i - j;
-    if (y >= 0 && y < H && x >= 13 && x < W && r() < 0.75) g[y][x] = true;
+    if (y >= 0 && y < H && x >= 13 && x < W && r() < 0.92) g[y][x] = true;
   }
   for (let k = 0; k < W * H * 0.07; k++) g[Math.floor(r() * H)][Math.floor(r() * W)] = true;
   return g.map((row) => row.map((c) => (c ? '#' : '.')).join(''));
@@ -757,7 +757,19 @@ function makeShots(sets, info) {
       p[1] = 5.5;
       const m = mark && mark(y, x);
       if (m) F.ov.put3(p, m.ch || c, m.fg, { k: 2, align: 'center', bg: m.bg });
-      else F.ov.put3(p, c, c === '#' ? '#1f4a2a' : '#8a968e', { k: 2, align: 'center', bg: 'transparent' });
+      else F.ov.put3(p, c, c === '#' ? '#1f4a2a' : '#8a968e', { k: 2, align: 'center', bg: c === '#' ? BG_CSS : 'transparent', avoid: c === '.' });
+    }
+  }
+  /** Repet som en tjock linje av färgade rutor i teckenrutnätet, sida för sida. */
+  function ropeLine(F, pts, bg, shown) {
+    for (let s = 0; s < shown; s++) {
+      const a = F.ov.project([pts[s][0], 5.5, pts[s][2]]), b = F.ov.project([pts[(s + 1) % 4][0], 5.5, pts[(s + 1) % 4][2]]);
+      if (!a || !b) continue;
+      const n = Math.ceil(Math.max(Math.abs(b.col - a.col), Math.abs(b.row - a.row) * 2));
+      for (let i = 0; i <= n; i++) {
+        const f = i / n;
+        F.ov.put(lerp(a.col, b.col, f), lerp(a.row, b.row, f) + 0.5, ' ', '#000', { k: 1, bg });
+      }
     }
   }
   const corners = (e) => [e.A, e.B, e.C, e.D];
@@ -784,6 +796,9 @@ function makeShots(sets, info) {
     fo.rope.set(world(e), ropeHex, shown);
     fo.fog(0.006);
     top(F);
+    // Repet först, så att hörnens bokstäver och trädens # hamnar ovanpå.
+    const ropeCss = hitNow ? '#d8a000' : (shown === 4 && !e.hit ? '#c05040' : '#8a6a3a');
+    ropeLine(F, world(e), ropeCss, Math.min(shown, 4));
     chars(F, 1, (y, x) => {
       const cs = corners(e);
       const j = cs.findIndex((c) => same(c, [y, x]));
@@ -857,10 +872,10 @@ function makeShots(sets, info) {
       fn(u, t, F) { countShot(F, t, e2, p2, k2, 'Del 2: i alla vinklar', true); },
     },
     {
-      id: 'dimman', title: 'Dimman lättar: skogen är planterad', dur: 8, set: fo,
+      id: 'dimman', title: 'Dimman lättar: raka rader', dur: 6, set: fo,
       fn(u, t, F) {
         fo.fog(lerp(0.07, 0.008, ease(u, 0, 0.7)));
-        // Längs en gitterrad: stammarna ställer upp sig i korridorer när dimman försvinner.
+        // Längs en gitterrad: stammarna ställer upp sig i en korridor när dimman försvinner.
         const row = at(7, 0)[2];
         F.cam(kf(u, [[0, [-W * S / 2 - 6, 1.8, row + 0.4]], [1, [-W * S / 2 - 1, 2.4, row + 0.2]]]), [W * S / 2, 2.4, row], 46);
         fo.elves.forEach((e, i) => {
@@ -869,8 +884,34 @@ function makeShots(sets, info) {
           fo.jars[i].visible = true;
           e.carry(fo.jars[i]);
         });
-        fo.jarMat.emissiveIntensity = 0.2 + 1.6 * ease(u, 0.4, 0.9);
-        if (u > 0.55) F.ov.put(Math.round(F.ov.cols / 2), 3, 'raka rader: skogen är planterad', '#2a3a30', { align: 'center', bg: BG_CSS });
+        fo.jarMat.emissiveIntensity = 0.2 + 1.0 * ease(u, 0.4, 0.9);
+        if (u > 0.45) F.ov.put(Math.round(F.ov.cols / 2), 3, 'raka rader: var tredje ruta', '#2a3a30', { align: 'center', bg: BG_CSS });
+      },
+    },
+    {
+      id: 'vridet', title: 'Och ett vridet gitter', dur: 8, set: fo,
+      fn(u, t, F) {
+        fo.fog(0.008);
+        // Det vridna gittret har stegen (1, 2) och (2, −1): ovanifrån, med linjerna ritade mellan träden.
+        F.cam(kf(u, [[0, [8, 44, 12]], [1, [10, 34, 9]]]), kf(u, [[0, [8, 0, 1]], [1, [10, 0, 0.5]]]), 40);
+        {
+          const inside = ([y, x]) => y >= 0 && y < H && x >= 13 && x < W;
+          const show = ease(u, 0.05, 0.45);
+          for (let i = -8; i <= 8; i++) for (let j = -8; j <= 8; j++) {
+            const P = [7 + i + 2 * j, 16 + 2 * i - j];
+            if (!inside(P)) continue;
+            for (const Q of [[P[0] + 1, P[1] + 2], [P[0] + 2, P[1] - 1]]) {
+              if (!inside(Q)) continue;
+              const pa = at(P[0], P[1]), pb = at(lerp(P[0], Q[0], show), lerp(P[1], Q[1], show));
+              ropeLine(F, [pa, pb, pb, pa], '#e8c860', 1);
+            }
+          }
+          const onLattice = (y, x) => x >= 13 && (y - 7 + 2 * (x - 16)) % 5 === 0 && (2 * (y - 7) - (x - 16)) % 5 === 0;
+          chars(F, 1, (y, x) => (onLattice(y, x) && map[y][x] === '#' ? { fg: '#ffffff', bg: '#b08000' } : null));
+          F.ov.put(2, 1, 'ett vridet gitter: stegen (1, 2) och (2, −1)', '#5a4010', { bg: BG_CSS });
+          if (u > 0.55) F.ov.put(2, 3, 'snett genom skogen: också planterat – därför vridna kvadrater i del 2', '#2a3a30', { bg: BG_CSS });
+        }
+        fo.jarMat.emissiveIntensity = 1.2 + 0.6 * ease(u, 0.5, 1);
       },
     },
     {
