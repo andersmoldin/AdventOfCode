@@ -24,4 +24,23 @@ public class Year2026Tests
         // Part 2 rearranges to "rrgo": r → r 6, r → r 6, r → g 3, g → o 4 = 19.
         Assert.That(await Part2(new Day02("ogrr")), Is.EqualTo("19"));
     }
+
+    /// <summary>From (0,0): side 1 has (0,1), (1,0), (1,1) and side 2 has (0,2), (2,0), (2,2). No other tree has three partners: 2.</summary>
+    [Test]
+    public async Task Day03_counts_grid_aligned_squares_of_trees()
+    {
+        const string input = "###\n##.\n#.#";
+
+        Assert.That(await Part1(new Day03(input)), Is.EqualTo("2"));
+    }
+
+    /// <summary>A diamond (0,1) (1,2) (2,1) (1,0) plus a tree at (0,0): side (1,1) from (0,1) is the only square, so 1 rotated and 0 grid-aligned.</summary>
+    [Test]
+    public async Task Day03_counts_rotated_squares()
+    {
+        const string input = "##.\n#.#\n.#.";
+
+        Assert.That(await Part1(new Day03(input)), Is.EqualTo("0"));
+        Assert.That(await Part2(new Day03(input)), Is.EqualTo("1"));
+    }
 }

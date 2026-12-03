@@ -64,6 +64,12 @@ async Task<int> SolveAsync(IReadOnlyList<DayEntry> days)
         await EnsureInputAsync(day);
     }
 
+    // AoCHelper's live table is cropped to the console height. Without a real terminal (cloud session,
+    // CI, piped output) Spectre sees a 0×0 console: the crop throws and the table collapses. Give it room.
+    var profile = Spectre.Console.AnsiConsole.Profile;
+    if (profile.Height < 10) profile.Height = 1000;
+    if (profile.Width < 40) profile.Width = 120;
+
     // AoCHelper labels rows "Day N" without the year, so each year gets its own heading and table.
     foreach (var year in days.GroupBy(d => d.Year))
     {
